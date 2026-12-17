@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bengaluru Civic Waste Dashboard</title>
+<style>body{font:1rem/1.6 system-ui,sans-serif;color:#172b24;max-width:48rem;margin:auto;padding:1rem}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #aaa}thead{background:#e0efe8}select{font:inherit}</style>
+<main>
+<h1>Bengaluru Civic Waste Dashboard</h1>
+<p><strong>Portfolio demo:</strong> All counts are synthetic and ward names are fictional. This is not municipal reporting.</p>
+<label for="ward">Filter by ward</label>
+<select id="ward"><option value="">All wards</option><option>Demo Ward A</option><option>Demo Ward B</option></select>
+<p id="summary" role="status"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Complaint table">
+<table><caption>Demo waste complaints by ward and report month</caption><thead><tr><th scope="col">Month</th><th scope="col">Ward</th><th scope="col">Reported</th><th scope="col">Closed</th><th scope="col">Closure rate</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<p>Closure rate equals complaints from the report cohort marked closed at the snapshot divided by complaints reported. Totals use summed counts, not an average of rates.</p>
+<noscript><p>Enable JavaScript to display the demo table.</p></noscript>
+</main>
+<script>
+const data = [['2026-10','Demo Ward A',40,30],['2026-10','Demo Ward B',20,10],['2026-11','Demo Ward A',32,24],['2026-11','Demo Ward B',28,21]];
+const ward = document.querySelector('#ward');
+const body = document.querySelector('#rows');
+const summary = document.querySelector('#summary');
+const rate = (closed, reported) => reported ? (100 * closed / reported).toFixed(1) + '%' : 'N/A';
+function render() {
+  const matches = data.filter(row => !ward.value || row[1] === ward.value);
+  let reported = 0, closed = 0;
+  body.replaceChildren();
+  for (const [month, name, opened, resolved] of matches) {
+    reported += opened;
+    closed += resolved;
+    const tr = body.insertRow();
+    for (const value of [month, name, opened, resolved, rate(resolved, opened)]) tr.insertCell().textContent = value;
+  }
+  summary.textContent = reported + ' reported · ' + closed + ' closed · ' + rate(closed, reported) + ' closure rate';
+}
+ward.addEventListener('change', render);
+render();
+</script>
+</html>
